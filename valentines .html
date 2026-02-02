@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>From You to Diya 💖</title>
+<style>
+  /* --- Reset --- */
+  * { margin:0; padding:0; box-sizing:border-box; font-family:'Poppins', sans-serif; }
+  
+  html, body { height:100%; width:100%; overflow:hidden; }
+  body { 
+    display:flex; 
+    justify-content:center; 
+    align-items:center; 
+    flex-direction:column; 
+    padding:30px 20px; 
+    background: linear-gradient(135deg, #ffe6f0, #ffb6c1);
+    position:relative;
+  }
+
+  /* subtle static heart pattern */
+  body::before {
+    content:"";
+    position:absolute;
+    top:0; left:0;
+    width:100%; height:100%;
+    background-image: radial-gradient(#ff6b81 1px, transparent 1px);
+    background-size: 30px 30px;
+    opacity:0.1;
+    pointer-events:none;
+  }
+
+  /* Text with subtle shadows */
+  h1 { 
+    font-size: 3rem; 
+    text-align:center; 
+    margin-bottom:20px; 
+    line-height:1.2; 
+    color:#d33; 
+    text-shadow: 1px 1px 3px rgba(255,255,255,0.5), 2px 2px 5px rgba(0,0,0,0.2);
+  }
+  p { 
+    font-size:1.3rem; 
+    text-align:center; 
+    margin-bottom:30px; 
+    color:#333; 
+    text-shadow: 1px 1px 2px rgba(255,255,255,0.5);
+  }
+
+  /* Buttons */
+  button { 
+    padding:14px 28px; 
+    margin:15px 10px; 
+    border:none; 
+    border-radius:15px; 
+    font-size:1.2rem; 
+    cursor:pointer; 
+    transition: transform 0.15s ease;
+    text-shadow: 1px 1px 2px rgba(255,255,255,0.5);
+  }
+  button:active { transform: scale(0.97); }
+
+  #yes { background:#ff6b81; color:#fff; }
+  #no { background:#f1c0c0; color:#333; }
+
+  #response { margin-top:20px; font-size:1.2rem; min-height:1.4em; text-align:center; }
+
+  .hidden { display:none; }
+
+  /* Floating hearts for Yes click */
+  .heart {
+    position:absolute;
+    font-size:2rem;
+    opacity:0.8;
+    animation: floatUp 1.5s ease-out forwards;
+  }
+  @keyframes floatUp {
+    0% { transform: translateY(0) scale(1); opacity:0.8; }
+    50% { transform: translateY(-40px) scale(1.3); opacity:1; }
+    100% { transform: translateY(-100px) scale(0.8); opacity:0; }
+  }
+
+  /* Drifting background hearts */
+  .bg-heart {
+    position:absolute;
+    font-size:1.5rem;
+    opacity:0.05;
+    animation: drift linear infinite;
+    color:#ff4d6d;
+    pointer-events:none;
+  }
+  @keyframes drift {
+    0% { transform: translateY(100vh) translateX(0) rotate(0deg); }
+    100% { transform: translateY(-20vh) translateX(30vw) rotate(360deg); }
+  }
+</style>
+</head>
+<body>
+
+<!-- Landing -->
+<div id="landing">
+  <h1>Hey.</h1>
+  <p>It’s Valentine’s Day.</p>
+  <button id="startBtn">I know, I know</button>
+</div>
+
+<!-- Setup -->
+<div id="setup" class="hidden">
+  <p id="setupText"></p>
+  <button id="setupNextBtn">Continue</button>
+</div>
+
+<!-- Ask -->
+<div id="ask" class="hidden">
+  <h1>Diya, will you be my Valentine?</h1>
+  <button id="yes">💖 Yes</button>
+  <button id="no">🙃 No</button>
+  <p id="response"></p>
+</div>
+
+<script>
+  // --- Elements ---
+  const landing = document.getElementById("landing");
+  const setup = document.getElementById("setup");
+  const ask = document.getElementById("ask");
+  const startBtn = document.getElementById("startBtn");
+  const setupText = document.getElementById("setupText");
+  const setupNextBtn = document.getElementById("setupNextBtn");
+  const yesBtn = document.getElementById("yes");
+  const noBtn = document.getElementById("no");
+  const response = document.getElementById("response");
+
+  // --- Landing → Setup ---
+  startBtn.onclick = () => {
+    landing.classList.add("hidden");
+    setup.classList.remove("hidden");
+
+    const setupLines = [
+      "I do this every year.",
+      "You probably expected *something*.",
+      "This is just the 2026 version."
+    ];
+
+    let lineIndex = 0;
+    setupText.innerText = "";
+    const typeLine = () => {
+      setupText.innerText = setupLines[lineIndex];
+      lineIndex++;
+      if(lineIndex < setupLines.length) {
+        setTimeout(typeLine, 800);
+      }
+    }
+    typeLine();
+  }
+
+  // --- Setup → Ask ---
+  setupNextBtn.onclick = () => {
+    setup.classList.add("hidden");
+    ask.classList.remove("hidden");
+  }
+
+  // --- No button messages (Option 2 tuned) ---
+  const noMessages = [
+    "That was quick 😭",
+    "Not even a second of thinking huh 😭",
+    "Interesting choice 🤨",
+    "Just think about it for *half* a second 💖",
+    "Okay now you’re clearly enjoying this 😂",
+    "Alright. Last try, I swear 🙃"
+  ];
+  let noCount = 0;
+
+  noBtn.onclick = () => {
+    if(noCount < noMessages.length) {
+      response.innerHTML = noMessages[noCount];
+      noCount++;
+    } else {
+      noBtn.disabled = true;
+      response.innerHTML = "No button is emotionally exhausted.";
+    }
+  }
+
+  // --- Yes button behavior ---
+  yesBtn.onclick = () => {
+    ask.innerHTML = `
+      <h1>I had a feeling 💖</h1>
+      <p>Happy Valentine’s Day 🌸</p>
+      <p style="font-size:0.9rem; margin-top:10px;">Screenshot if you want proof 😉</p>
+    `;
+
+    // Floating hearts
+    for(let i=0; i<10; i++) {
+      const heart = document.createElement("div");
+      heart.classList.add("heart");
+      heart.style.left = (Math.random() * 90 + 5) + "vw";
+      heart.style.top = (Math.random() * 80 + 10) + "vh";
+      heart.innerText = "💖";
+      document.body.appendChild(heart);
+      setTimeout(()=>heart.remove(), 1500);
+    }
+  }
+
+  // --- Drifting background hearts ---
+  function createBgHeart() {
+    const heart = document.createElement("div");
+    heart.classList.add("bg-heart");
+    heart.style.left = Math.random() * 100 + "vw";
+    heart.style.fontSize = (Math.random() * 2 + 1) + "rem";
+    heart.style.animationDuration = (Math.random() * 20 + 15) + "s";
+    heart.style.opacity = Math.random() * 0.05 + 0.03;
+    heart.innerText = "💖";
+    document.body.appendChild(heart);
+    setTimeout(() => {
+      heart.remove();
+      createBgHeart(); // loop forever
+    }, parseFloat(heart.style.animationDuration) * 1000);
+  }
+  for(let i=0; i<20; i++) createBgHeart(); // start with 20 drifting hearts
+
+  // --- Hidden Easter egg (tap bottom-right corner 3 times) ---
+  let tapCount = 0;
+  document.body.addEventListener("click", (e) => {
+    if(e.clientX > window.innerWidth*0.8 && e.clientY > window.innerHeight*0.8) {
+      tapCount++;
+      if(tapCount === 3) {
+        alert("🎉 Surprise! You found the secret message! 😂");
+        tapCount = 0;
+      }
+    }
+  });
+</script>
+
+</body>
+</html>
